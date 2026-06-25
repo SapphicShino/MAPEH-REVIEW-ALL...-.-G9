@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic Study Quiz</title>
+    <style>
+        :root {
+            --primary: #833AB4;
+            --secondary: #FD1D1D;
+            --tertiary: #FCB045;
+            --bg-color: #2b2d42;
+            --card-bg: #ffffff;
+            --text-main: #2b2d42;
+            --text-light: #8d99ae;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--tertiary));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .quiz-container {
+            background-color: var(--card-bg);
+            width: 90%;
+            max-width: 700px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #edf2f4;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #edf2f4;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            background: var(--text-main);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: var(--primary);
+        }
+
+        .feedback-area {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .feedback-area.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback-area.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .score-circle {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .explanation {
+            font-size: 15px;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+
+        #next-btn {
+            display: none;
+            background: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div class="header">
+            <span id="question-tracker">Question 1 / 15</span>
+            <span id="score-tracker">Total Score: 0%</span>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+
+        <h2 id="question-text">Loading question...</h2>
+        
+        <textarea id="answer-input" placeholder="Type your detailed answer here..."></textarea>
+        
+        <button id="submit-btn" onclick="checkAnswer()">Check My Answer</button>
+        <button id="next-btn" onclick="nextQuestion()">Next Question</button>
+
+        <div id="feedback" class="feedback-area">
+            <div id="score-display" class="score-circle"></div>
+            <div id="explanation-text" class="explanation"></div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Data based on your notes
+        const quizData = [
+            {
+                question: "What is upcycling in the context of local visual arts?",
+                keywords: ["discarded", "waste", "trash", "found objects", "transforming", "masterpieces", "art", "valuable"],
+                explanation: "Upcycling is the process of taking discarded waste, trash, or found objects and transforming them into valuable masterpieces or art."
+            },
+            {
+                question: "Why are contemporary artists shifting toward eco-friendly materials?",
+                keywords: ["environmental responsibility", "ecological advocacy", "biodegradable", "non-toxic", "harming", "awareness", "climate"],
+                explanation: "Artists want to promote environmental responsibility and use their art for ecological advocacy. By using biodegradable and non-toxic materials, they avoid harming the earth and bring awareness to global climate issues."
+            },
+            {
+                question: "Why do local artists use garbage or found objects to create art?",
+                keywords: ["local", "environmental issues", "plastic pollution", "circular economy", "reused", "thrown away"],
+                explanation: "It directly addresses local environmental issues (like plastic pollution in rivers) and promotes a 'circular economy,' proving that waste can be reused creatively instead of being thrown away."
+            },
+            {
+                question: "What is Contemporary Dance Fusion?",
+                keywords: ["merges", "traditional", "ancestral", "modern", "choreography", "hip-hop", "contemporary", "emotional", "storytelling"],
+                explanation: "It is a performing arts style that merges traditional or ancestral dance movements with modern choreography, such as hip-hop or contemporary styles, often focusing heavily on emotional storytelling."
+            },
+            {
+                question: "Why do modern choreographers incorporate ancestral movements into their dances?",
+                keywords: ["preserve", "cultural heritage", "alive", "modern audiences", "unique identity", "global"],
+                explanation: "To preserve their cultural heritage and keep traditional dances alive for modern audiences, while also creating a completely unique identity in the global dance scene."
+            },
+            {
+                question: "What makes modern multimedia theater different from traditional theater?",
+                keywords: ["high-tech", "live video", "projections", "digital sound", "oral storytelling", "spoken word", "poetry", "engaging", "young"],
+                explanation: "Multimedia theater integrates high-tech elements like live video projections and digital sound effects with raw oral storytelling (like spoken word or poetry slams) to make the experience more engaging for young, modern audiences."
+            },
+            {
+                question: "Why do local digital artists study international animation styles?",
+                keywords: ["adapt", "global", "anime", "western", "local folklore", "myths", "share culture", "enjoys"],
+                explanation: "They adapt these popular global styles (like anime or western cartoons) but use them to tell stories about local folklore and myths, allowing them to share their own culture in a format the whole world already enjoys."
+            },
+            {
+                question: "What is a DAW, and how has it changed music?",
+                keywords: ["digital audio workstation", "software", "record", "mix", "produce", "home", "professional", "million-dollar", "studio"],
+                explanation: "A DAW stands for Digital Audio Workstation. It is software that allows musicians to record, mix, and produce music from home. It changed music by allowing anyone to create professional tracks without needing a million-dollar recording studio."
+            },
+            {
+                question: "Why are modern art exhibits focusing on immersive and interactive media?",
+                keywords: ["break the barrier", "participate", "touch", "step inside", "experience-based", "observation-based"],
+                explanation: "To break the barrier between the art and the audience. Instead of just staring at a painting on a wall (observation-based), interactive media requires the audience to participate, touch, or step inside the art (experience-based)."
+            },
+            {
+                question: "What is the main difference between how Virtual Reality (VR) and Augmented Reality (AR) are used in art?",
+                keywords: ["vr", "headset", "transport", "digital", "3d", "anywhere", "ar", "smartphone", "camera", "overlay", "physical", "real"],
+                explanation: "VR requires a headset to transport the user into a completely digital, 3D virtual gallery accessible from anywhere. AR uses a smartphone camera to overlay digital art onto the real, physical space right in front of you."
+            },
+            {
+                question: "What are Protective Factors?",
+                keywords: ["conditions", "characteristics", "reduce risks", "promote healthy", "countermeasures", "shields", "resilience"],
+                explanation: "They are conditions or characteristics that reduce risks and promote healthy development. Think of them as positive countermeasures or 'shields' that help youth build resilience."
+            },
+            {
+                question: "What are the 5 Main Protective Factors against Child Abuse & Neglect?",
+                keywords: ["resilience", "social connection", "social-emotional competence", "concrete support", "knowledge of rights"],
+                explanation: "1. Resilience. 2. Social Connection. 3. Social-Emotional Competence. 4. Concrete Support in Times of Need. 5. Knowledge of One’s Rights."
+            },
+            {
+                question: "Name at least three protective factors against Gangs and Youth Violence.",
+                keywords: ["parental involvement", "family", "peer support", "coping", "interpersonal", "social connections", "academic achievement", "avoiding delinquency"],
+                explanation: "Parental involvement/monitoring, strong family and peer support, good coping skills, positive social connections, academic achievement, and avoiding delinquency/drugs."
+            },
+            {
+                question: "What are actionable steps you should take if in danger of sexual abuse?",
+                keywords: ["medical care", "local assistance", "police", "safety plan", "secure evidence", "speak to someone", "trust"],
+                explanation: "Get medical care, know where to get local assistance (police/barangay), have a safety plan, secure evidence (pictures/messages), and speak to someone you trust."
+            },
+            {
+                question: "What is Neighborhood Collective Efficacy?",
+                keywords: ["close-knit", "trusts", "step in", "help", "common good", "community"],
+                explanation: "It means a community that is close-knit, trusts each other, and is willing to step in and help for the common good."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let totalScore = 0;
+
+        const questionText = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const feedback = document.getElementById('feedback');
+        const scoreDisplay = document.getElementById('score-display');
+        const explanationText = document.getElementById('explanation-text');
+        const questionTracker = document.getElementById('question-tracker');
+        const progressFill = document.getElementById('progress');
+        const totalScoreTracker = document.getElementById('score-tracker');
+
+        function loadQuestion() {
+            feedback.style.display = 'none';
+            answerInput.value = '';
+            answerInput.disabled = false;
+            submitBtn.style.display = 'inline-block';
+            nextBtn.style.display = 'none';
+            
+            questionText.innerText = quizData[currentQuestion].question;
+            questionTracker.innerText = `Question ${currentQuestion + 1} / ${quizData.length}`;
+            progressFill.style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+        }
+
+        function checkAnswer() {
+            const userAnswer = answerInput.value.toLowerCase();
+            
+            if(userAnswer.trim() === "") {
+                alert("Please type an answer first!");
+                return;
+            }
+
+            const currentData = quizData[currentQuestion];
+            let matchCount = 0;
+
+            // Simulated AI: Keyword analysis
+            currentData.keywords.forEach(keyword => {
+                if(userAnswer.includes(keyword)) {
+                    matchCount++;
+                }
+            });
+
+            // Calculate percentage based on hitting a threshold of keywords
+            // We don't expect them to hit ALL keywords, hitting ~40% of the keywords usually means a good thorough answer.
+            const requiredMatches = Math.max(2, Math.floor(currentData.keywords.length * 0.4)); 
+            let percentage = Math.round((matchCount / requiredMatches) * 100);
+            if (percentage > 100) percentage = 100;
+
+            displayFeedback(percentage, currentData.explanation);
+        }
+
+        function displayFeedback(percentage, explanation) {
+            feedback.style.display = 'block';
+            answerInput.disabled = true;
+            submitBtn.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+
+            scoreDisplay.innerText = `Match Score: ${percentage}%`;
+
+            if (percentage >= 70) {
+                feedback.className = 'feedback-area success';
+                explanationText.innerHTML = `<strong>Great job!</strong> You nailed the core concepts.<br><br><strong>Full Explanation:</strong> ${explanation}`;
+            } else {
+                feedback.className = 'feedback-area error';
+                explanationText.innerHTML = `<strong>Not quite.</strong> You missed some key details.<br><br><strong>Here is the detailed explanation:</strong> ${explanation}`;
+            }
+
+            // Update Total Tracking
+            totalScore += percentage;
+            const currentAverage = Math.round(totalScore / (currentQuestion + 1));
+            totalScoreTracker.innerText = `Average Score: ${currentAverage}%`;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                progressFill.style.width = '100%';
+                questionText.innerText = "Quiz Complete!";
+                answerInput.style.display = 'none';
+                submitBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+                feedback.className = 'feedback-area success';
+                const finalAverage = Math.round(totalScore / quizData.length);
+                scoreDisplay.innerText = `Final Average: ${finalAverage}%`;
+                explanationText.innerHTML = "You've completed all the study notes! Refresh the page to try again and improve your score.";
+            }
+        }
+
+        // Initialize first question
+        loadQuestion();
+    </script>
+</body>
+</html>
